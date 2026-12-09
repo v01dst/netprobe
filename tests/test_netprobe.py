@@ -73,6 +73,14 @@ class TestNetprobe(unittest.TestCase):
                            timeout=5, states=None)
         self.assertEqual([r.port for r in all_results], sorted([self.listener.port, closed]))
 
+    def test_service_names(self):
+        self.assertEqual(netprobe.service_name(22), "ssh")
+        self.assertEqual(netprobe.service_name(443), "https")
+        self.assertEqual(netprobe.service_name(59999), "")
+        result = scan_port("127.0.0.1", self.listener.port)
+        self.assertEqual(result.service, "")
+        self.assertIn("service", result.to_dict())
+
     def test_cli_open_then_closed(self):
         self.assertEqual(netprobe.main(["127.0.0.1", str(self.listener.port)]), 0)
         self.assertEqual(netprobe.main(
