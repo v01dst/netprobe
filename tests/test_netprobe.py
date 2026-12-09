@@ -57,7 +57,8 @@ class TestNetprobe(unittest.TestCase):
 
     def test_open_and_closed(self):
         self.assertEqual(scan_port("127.0.0.1", self.listener.port).state, "open")
-        self.assertEqual(scan_port("127.0.0.1", self.closed_port(), timeout=0.5).state, "closed")
+        # Windows loopback refusal can take ~2s to arrive; allow for it.
+        self.assertEqual(scan_port("127.0.0.1", self.closed_port(), timeout=5).state, "closed")
 
     def test_banner_grab(self):
         result = scan_port("127.0.0.1", self.listener.port, banner=True, timeout=2)
@@ -69,7 +70,7 @@ class TestNetprobe(unittest.TestCase):
         results = scan("127.0.0.1", [closed, self.listener.port], timeout=0.5)
         self.assertEqual([r.port for r in results], [self.listener.port])
         all_results = scan("127.0.0.1", [self.listener.port, closed],
-                           timeout=0.5, states=None)
+                           timeout=5, states=None)
         self.assertEqual([r.port for r in all_results], sorted([self.listener.port, closed]))
 
     def test_cli_open_then_closed(self):
